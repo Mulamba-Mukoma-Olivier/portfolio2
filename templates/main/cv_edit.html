@@ -1,0 +1,114 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Modifier CV - {{ cv.personal_info.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-edit me-2"></i>Modifier le CV
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.personal_info.id_for_label }}" class="form-label">Informations Personnelles</label>
+                                    {{ form.personal_info }}
+                                    {% if form.personal_info.errors %}
+                                        <div class="text-danger">
+                                            {{ form.personal_info.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.summary.id_for_label }}" class="form-label">Résumé</label>
+                                    {{ form.summary }}
+                                    {% if form.summary.errors %}
+                                        <div class="text-danger">
+                                            {{ form.summary.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.skills.id_for_label }}" class="form-label">Compétences</label>
+                                    {{ form.skills }}
+                                    {% if form.skills.errors %}
+                                        <div class="text-danger">
+                                            {{ form.skills.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.projects.id_for_label }}" class="form-label">Projets</label>
+                                    {{ form.projects }}
+                                    {% if form.projects.errors %}
+                                        <div class="text-danger">
+                                            {{ form.projects.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'cv' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Retour au CV
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Enregistrer les modifications
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Actions Rapides</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <a href="{% url 'experience_add' %}" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                                <i class="fas fa-plus me-2"></i>Ajouter Expérience
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'education_add' %}" class="btn btn-outline-success btn-sm w-100 mb-2">
+                                <i class="fas fa-plus me-2"></i>Ajouter Formation
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'certification_add' %}" class="btn btn-outline-info btn-sm w-100 mb-2">
+                                <i class="fas fa-plus me-2"></i>Ajouter Certification
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'language_add' %}" class="btn btn-outline-warning btn-sm w-100 mb-2">
+                                <i class="fas fa-plus me-2"></i>Ajouter Langue
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

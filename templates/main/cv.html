@@ -1,0 +1,1075 @@
+{% extends 'main/base.html' %}
+
+{% block title %}CV - {{ cv.personal_info.name }}{% endblock %}
+
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/cv.css' %}">
+{% endblock %}
+
+{% block content %}
+<style>
+    /* Add root variables and a few small refactors for consistency */
+:root {
+	/* colors */
+	--bg-hero-1: #1a1a2e;
+	--bg-hero-2: #16213e;
+	--bg-hero-3: #0f3460;
+	--accent-1: #00d4ff;
+	--accent-2: #0099cc;
+	--accent-3: #0077aa;
+	--muted: #6c757d;
+	--card-bg: rgba(255,255,255,0.95);
+	--glass-border: rgba(255,255,255,0.2);
+
+	/* additional palette for components */
+	--hero-photo-bg: linear-gradient(135deg,#f8f9fa 0%,#e9ecef 100%);
+	--skill-grad-1: #667eea;
+	--skill-grad-2: #764ba2;
+	--skill-grad-3: #f093fb;
+	--proj-grad-1: #667eea;
+	--proj-grad-2: #764ba2;
+
+	/* sizes */
+	--container-max: 1200px;
+	--container-pad: 20px;
+
+	/* shadows */
+	--accent-shadow: 0 15px 35px rgba(0,212,255,0.3);
+	--soft-shadow: 0 10px 30px rgba(0,0,0,0.1);
+
+	/* transitions */
+	--trans-fast: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ===== HERO SECTION ===== */
+.cv-hero {
+    background: linear-gradient(135deg, var(--bg-hero-1) 0%, var(--bg-hero-2) 50%, var(--bg-hero-3) 100%);
+    color: white;
+    padding: 100px 0;
+    position: relative;
+    overflow: hidden;
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-position: center center;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 20px;
+}
+
+.hero-photo {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: var(--hero-photo-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.2rem;
+    color: #495057;
+    border: 5px solid white;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2), 0 5px 15px rgba(0,0,0,0.1);
+    margin: 0 auto 1.8rem;
+}
+
+.hero-name {
+    font-size: 3.2rem;
+    font-weight: 800;
+    margin-bottom: 0.4rem;
+    text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+    letter-spacing: -1px;
+    line-height: 1.05;
+}
+
+.hero-title {
+    font-size: 1.05rem;
+    margin-bottom: 2rem;
+    opacity: 0.95;
+    font-weight: 300;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.hero-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+}
+
+.btn-hero {
+    border-radius: 50px;
+    padding: 18px 35px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    border: 2px solid;
+    transition: all var(--trans-fast);
+    font-size: 0.95rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 50%, var(--accent-3) 100%);
+    border-color: var(--accent-1);
+    color: white;
+    box-shadow: var(--accent-shadow);
+}
+
+.btn-primary-custom:hover {
+    background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent-3) 50%, #005577 100%);
+    border-color: var(--accent-2);
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0,212,255,0.4);
+}
+
+.btn-outline-custom {
+    border-color: rgba(255,255,255,0.8);
+    color: white;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 25px rgba(255,255,255,0.06);
+}
+
+.btn-outline-custom:hover {
+    background: white;
+    color: #1a1a2e;
+    border-color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(255,255,255,0.3);
+}
+
+/* ===== PROFILE SECTION ===== */
+.profile-section {
+    padding: 80px 0;
+    background: #f8f9fa;
+}
+
+.profile-content {
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 0 18px;
+}
+
+.profile-content p {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin: 0 auto;
+    max-width: 720px;
+}
+
+/* ===== SKILLS SECTION ===== */
+.skills-section {
+    padding: 100px 0;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+    margin-top: 4rem;
+}
+
+.skill-card {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1), 0 1px 8px rgba(0,0,0,0.05);
+    padding: 2.5rem;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    height: 100%;
+}
+
+.skill-card:hover {
+    transform: translateY(-15px) scale(1.02);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.15), 0 10px 25px rgba(0,212,255,0.1);
+}
+
+.skill-icon {
+    width: 90px;
+    height: 90px;
+    background: linear-gradient(135deg, var(--skill-grad-1) 0%, var(--skill-grad-2) 50%, var(--skill-grad-3) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    color: white;
+    margin: 0 auto 2rem;
+    box-shadow: 0 8px 25px rgba(102,126,234,0.25);
+}
+
+.skill-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: #2c3e50;
+    letter-spacing: 0.5px;
+}
+
+.skill-progress {
+    position: relative;
+    height: 10px;
+    background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+    border-radius: 25px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.skill-progress-bar {
+    height: 100%;
+    background: linear-gradient(135deg, #00d4ff 0%, #0099cc 50%, #0077aa 100%);
+    border-radius: 25px;
+    width: 0;
+    transition: width 2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    box-shadow: 0 0 10px rgba(0,212,255,0.3);
+}
+
+.skill-percentage {
+    font-size: 1rem;
+    color: #495057;
+    font-weight: 700;
+    background: linear-gradient(135deg, #00d4ff, #0099cc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ===== EXPERIENCE SECTION ===== */
+.experience-section {
+    padding: 100px 0;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.timeline {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: linear-gradient(to bottom, var(--accent-1) 0%, var(--accent-2) 50%, var(--accent-3) 100%);
+    border-radius: 3px;
+    transform: translateX(-50%);
+    box-shadow: 0 0 20px rgba(0,212,255,0.3);
+}
+
+.timeline-item {
+    position: relative;
+    width: calc(50% - 2.5rem);
+    margin-bottom: 4rem;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 2.5rem;
+    box-shadow: var(--soft-shadow), 0 1px 8px rgba(0,0,0,0.05);
+    border: 1px solid var(--glass-border);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.timeline-item:nth-child(even) {
+    margin-left: auto;
+    margin-right: 2.5rem;
+    text-align: right;
+}
+
+.timeline-item:nth-child(odd) {
+    margin-left: 2.5rem;
+    margin-right: auto;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    top: 40px;
+    width: 25px;
+    height: 25px;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    border-radius: 50%;
+    border: 5px solid white;
+    box-shadow: 0 0 0 5px rgba(0,212,255,0.14), 0 0 20px rgba(0,212,255,0.28);
+    z-index: 2;
+}
+
+.timeline-item:nth-child(even)::before {
+    right: -47px;
+}
+
+.timeline-item:nth-child(odd)::before {
+    left: -47px;
+}
+
+.timeline-item h4 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+    letter-spacing: 0.5px;
+}
+
+.timeline-item h5 {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.timeline-period {
+    display: inline-block;
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    color: #1976d2;
+    padding: 0.4rem 1rem;
+    border-radius: 25px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(25,118,210,0.15);
+    border: 1px solid rgba(25,118,210,0.1);
+}
+
+.timeline-item p {
+    color: #6c757d;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+}
+
+.timeline-item ul {
+    padding-left: 1.5rem;
+    margin: 0;
+    text-align: left;
+}
+
+.timeline-item:nth-child(even) ul {
+    text-align: right;
+    padding-right: 1.5rem;
+    padding-left: 0;
+}
+
+.timeline-item li {
+    color: #6c757d;
+    margin-bottom: 0.75rem;
+    line-height: 1.6;
+    position: relative;
+}
+
+.timeline-item li::before {
+    content: '▹';
+    color: #00d4ff;
+    font-weight: bold;
+    position: absolute;
+    left: -1.5rem;
+    top: 0;
+}
+
+.timeline-item:nth-child(even) li::before {
+    content: '◃';
+    right: -1.5rem;
+    left: auto;
+}
+
+/* ===== EDUCATION SECTION ===== */
+.education-section {
+    padding: 80px 0;
+    background: white;
+}
+
+.education-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+}
+
+.education-card {
+    background: white;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    padding: 2rem;
+    transition: all 0.3s ease;
+}
+
+.education-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.education-card h4 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+.education-card h5 {
+    font-size: 1rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.education-card .period {
+    display: inline-block;
+    background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+    color: #f57c00;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.education-card p {
+    color: #6c757d;
+    line-height: 1.6;
+}
+
+/* ===== PROJECTS SECTION ===== */
+.projects-section {
+    padding: 80px 0;
+    background: #f8f9fa;
+}
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+}
+
+.project-card {
+    background: white;
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.project-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+.project-image-container {
+    position: relative;
+    overflow: hidden;
+    height: 200px;
+    background: linear-gradient(135deg, var(--proj-grad-1) 0%, var(--proj-grad-2) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.project-image-container i {
+    font-size: 3rem;
+    color: white;
+}
+
+.project-card:hover .project-image-container {
+    transform: scale(1.05);
+}
+
+.project-content {
+    padding: 1.5rem;
+}
+
+.project-content h4 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+.project-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.tech-badge {
+    background: #e9ecef;
+    color: #495057;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.project-content p {
+    color: #6c757d;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.project-links {
+    display: flex;
+    gap: 1rem;
+}
+
+.project-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+}
+
+.project-links .github {
+    background: #24292e;
+    color: white;
+}
+
+.project-links .github:hover {
+    background: #1a1e22;
+    transform: translateY(-2px);
+}
+
+.project-links .demo {
+    background: linear-gradient(45deg, #00d4ff, #0099cc);
+    color: white;
+}
+
+.project-links .demo:hover {
+    background: linear-gradient(45deg, #0099cc, #0077aa);
+    transform: translateY(-2px);
+}
+
+/* ===== CONTACT SECTION ===== */
+.contact-section {
+    padding: 80px 0;
+    background: white;
+}
+
+.contact-form {
+    max-width: 600px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    padding: 3rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-control {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: #00d4ff;
+    box-shadow: 0 0 0 0.2rem rgba(0,212,255,0.25);
+}
+
+.form-control::placeholder {
+    color: #adb5bd;
+}
+
+.btn-submit {
+    width: 100%;
+    background: linear-gradient(45deg, #00d4ff, #0099cc);
+    border: none;
+    border-radius: 10px;
+    padding: 1rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+.btn-submit:hover {
+    background: linear-gradient(45deg, #0099cc, #0077aa);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,212,255,0.3);
+}
+
+/* ===== GENERAL SECTION STYLES ===== */
+.section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+}
+
+.section-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    position: relative;
+    display: inline-block;
+}
+
+.section-header h2::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(45deg, #00d4ff, #0099cc);
+    border-radius: 2px;
+}
+
+.section-header p {
+    font-size: 1.1rem;
+    color: #6c757d;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* ===== CONTAINER MARGINS ===== */
+.cv-hero .container,
+.profile-section .container,
+.skills-section .container,
+.experience-section .container,
+.education-section .container,
+.projects-section .container,
+.contact-section .container {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding-left: var(--container-pad);
+    padding-right: var(--container-pad);
+}
+
+/* ===== GLOBAL: basic container used by templates ===== */
+.container {
+	max-width: var(--container-max);
+	margin: 0 auto;
+	padding-left: var(--container-pad);
+	padding-right: var(--container-pad);
+	box-sizing: border-box;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (min-width: 1200px) {
+    .hero-name { font-size: 3.8rem; }
+    .hero-photo { width: 200px; height: 200px; font-size: 4rem; }
+}
+
+@media (max-width: 768px) {
+    .cv-hero { padding: 60px 0; min-height: 55vh; }
+    .hero-name { font-size: 2.2rem; }
+    .hero-photo { width: 140px; height: 140px; font-size: 2.6rem; margin-bottom: 1rem; }
+    .hero-title { font-size: 1rem; margin-bottom: 1.2rem; }
+    .hero-buttons { gap: 0.8rem; }
+    .profile-content { text-align: center; padding: 0 12px; }
+}
+
+.social-links a:hover {
+    transform: translateY(-3px) scale(1.2);
+    color: #00d4ff !important;
+    opacity: 1 !important;
+}
+
+</style>
+<!-- Hero Section -->
+<section class="cv-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-12">
+                <div class="hero-content">
+                    <div class="hero-photo">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h1 class="hero-name">{{ cv.personal_info.name }}</h1>
+                    <h2 class="hero-title">{{ cv.personal_info.title }}</h2>
+                    
+                    <!-- Social Links -->
+                    <div class="social-links" style="display: flex; gap: 1rem; margin: 1rem 0;">
+                        <a href="https://www.linkedin.com/public-profile/settings?trk=d_flagship3_profile_self_view_public_profile" target="_blank" class="social-link" title="LinkedIn" style="color: white; font-size: 1.5rem; transition: all 0.3s ease;">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="https://github.com/Mulamba-Mukoma-Olivier" target="_blank" class="social-link" title="GitHub" style="color: white; font-size: 1.5rem; transition: all 0.3s ease;">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="https://web.facebook.com/olivier.marie.mulamba.164552" target="_blank" class="social-link" title="Facebook" style="color: white; font-size: 1.5rem; transition: all 0.3s ease;">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="hero-buttons">
+                        <a href="#" class="btn btn-hero btn-primary-custom" onclick="downloadCV()">
+                            <i class="fas fa-download me-2"></i>Télécharger CV
+                        </a>
+                        <a href="#contact" class="btn btn-hero btn-outline-custom">
+                            <i class="fas fa-envelope me-2"></i>Me contacter
+                        </a>
+                        {% if cv.id %}
+                        <a href="{% url 'cv_edit' cv.id %}" class="btn btn-hero btn-outline-custom">
+                            <i class="fas fa-edit me-2"></i>Modifier CV
+                        </a>
+                        {% else %}
+                        <a href="{% url 'cv_create' %}" class="btn btn-hero btn-outline-custom">
+                            <i class="fas fa-plus me-2"></i>Créer CV
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Profile Section -->
+<section class="profile-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>À propos</h2>
+            <p>Découvrez mon parcours et mes compétences</p>
+        </div>
+        <div class="profile-content">
+            {% if cv.summary %}
+            <p>{{ cv.summary }}</p>
+            {% else %}
+            <p>Développeur passionné avec plusieurs années d'expérience dans la création d'applications web modernes et innovantes. Spécialisé dans les technologies frontend et backend, je m'efforce de créer des solutions élégantes et performantes.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Skills Section -->
+<section class="skills-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Compétences</h2>
+            <p>Technologies et outils que je maîtrise</p>
+        </div>
+        <div class="skills-grid">
+            {% for skill in cv.skills.technical %}
+            <div class="skill-card fade-in">
+                <div class="skill-icon">
+                    <i class="fas fa-code"></i>
+                </div>
+                <h3 class="skill-name">{{ skill.name }}</h3>
+                <div class="skill-progress">
+                    <div class="skill-progress-bar" style="--progress-width: {{ skill.level }}%"></div>
+                </div>
+                <div class="skill-percentage">{{ skill.level }}%</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Experience Section -->
+<section class="experience-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2>Expérience Professionnelle</h2>
+                    <p>Mon parcours professionnel et réalisations</p>
+                </div>
+                {% if cv.id %}
+                <a href="{% url 'experience_create' cv.id %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Ajouter une expérience
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% if cv.experience %}
+        <div class="timeline">
+            {% for exp in cv.experience %}
+            <div class="timeline-item fade-in">
+                <h4>{{ exp.position }}</h4>
+                <h5>{{ exp.company }}, {{ exp.location }}</h5>
+                <div class="timeline-period">{{ exp.period }}</div>
+                <p>{{ exp.description }}</p>
+                {% if exp.achievements %}
+                <ul>
+                    {% for achievement in exp.achievements %}
+                    <li>{{ achievement }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% if exp.id %}
+                <div class="mt-3">
+                    <a href="{% url 'experience_edit' exp.id %}" class="btn btn-sm btn-warning">
+                        <i class="fas fa-edit"></i> Modifier
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Education Section -->
+<section class="education-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2>Formation</h2>
+                    <p>Mon parcours académique</p>
+                </div>
+                {% if cv.id %}
+                <a href="{% url 'education_create' cv.id %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Ajouter une formation
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% if cv.education %}
+        <div class="education-grid">
+            {% for edu in cv.education %}
+            <div class="education-card fade-in">
+                <h4>{{ edu.degree }}</h4>
+                <h5>{{ edu.school }}, {{ edu.location }}</h5>
+                <div class="period">{{ edu.period }}</div>
+                <p>{{ edu.description }}</p>
+                {% if edu.id %}
+                <div class="mt-3">
+                    <a href="{% url 'education_edit' edu.id %}" class="btn btn-sm btn-warning">
+                        <i class="fas fa-edit"></i> Modifier
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Certifications Section -->
+{% if cv.certifications %}
+<section class="education-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2>Certifications</h2>
+                    <p>Mes certifications professionnelles</p>
+                </div>
+                {% if cv.id %}
+                <a href="{% url 'certification_create' cv.id %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Ajouter une certification
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="education-grid">
+            {% for cert in cv.certifications %}
+            <div class="education-card fade-in">
+                <h4>{{ cert.name }}</h4>
+                <h5>{{ cert.issuer }}</h5>
+                <div class="period">{{ cert.year }}</div>
+                {% if cert.id %}
+                <div class="mt-3">
+                    <a href="{% url 'certification_edit' cert.id %}" class="btn btn-sm btn-warning">
+                        <i class="fas fa-edit"></i> Modifier
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% elif cv.id %}
+<section class="education-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2>Certifications</h2>
+                    <p>Mes certifications professionnelles</p>
+                </div>
+                <a href="{% url 'certification_create' cv.id %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Ajouter une certification
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Languages Section -->
+{% if cv.languages %}
+<section class="profile-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2>Langues</h2>
+                    <p>Mes compétences linguistiques</p>
+                </div>
+                {% if cv.id %}
+                <a href="{% url 'language_create' cv.id %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Ajouter une langue
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="education-grid">
+            {% for lang in cv.languages %}
+            <div class="education-card fade-in">
+                <h4>{{ lang.name }}</h4>
+                <div class="period">{{ lang.level }}</div>
+                {% if lang.id %}
+                <div class="mt-3">
+                    <a href="{% url 'language_edit' lang.id %}" class="btn btn-sm btn-warning">
+                        <i class="fas fa-edit"></i> Modifier
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% elif cv.id %}
+<section class="profile-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2>Langues</h2>
+                    <p>Mes compétences linguistiques</p>
+                </div>
+                <a href="{% url 'language_create' cv.id %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Ajouter une langue
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Projects Section -->
+<section class="projects-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Projets</h2>
+            <p>Réalisations et travaux personnels</p>
+        </div>
+        {% if cv.projects %}
+        <div class="projects-grid">
+            {% for project in cv.projects %}
+            <div class="project-card fade-in" data-bs-toggle="modal" data-bs-target="#projectModal{{ forloop.counter }}">
+                <div class="project-image-container">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <div class="project-content">
+                    <h4>{{ project.name }}</h4>
+                    <div class="project-tech">
+                        {% for tech in project.technologies %}
+                        <span class="tech-badge">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+                    <p>{{ project.description }}</p>
+                    <div class="project-links">
+                        <a href="#" class="github">
+                            <i class="fab fa-github"></i>Code
+                        </a>
+                        <a href="#" class="demo">
+                            <i class="fas fa-external-link-alt"></i>Démo
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Modal -->
+            <div class="modal fade" id="projectModal{{ forloop.counter }}" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">{{ project.name }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="project-tech mb-3">
+                                {% for tech in project.technologies %}
+                                <span class="tech-badge">{{ tech }}</span>
+                                {% endfor %}
+                            </div>
+                            <p>{{ project.description }}</p>
+                            <div class="project-links">
+                                <a href="#" class="github">
+                                    <i class="fab fa-github"></i>Voir le code source
+                                </a>
+                                <a href="#" class="demo">
+                                    <i class="fas fa-external-link-alt"></i>Voir la démo
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="contact-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Contact</h2>
+            <p>Discutons de votre prochain projet</p>
+        </div>
+        <form class="contact-form">
+            <div class="form-group">
+                <input type="text" class="form-control" placeholder="Votre nom" required>
+            </div>
+            <div class="form-group">
+                <input type="email" class="form-control" placeholder="Votre email" required>
+            </div>
+            <div class="form-group">
+                <textarea class="form-control" rows="5" placeholder="Votre message" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-submit">
+                <i class="fas fa-paper-plane me-2"></i>Envoyer le message
+            </button>
+        </form>
+    </div>
+</section>
+
+<script src="{% static 'js/cv.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,284 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Blog - Portfolio{% endblock %}
+
+{% block content %}
+<div class="section">
+    <div class="container">
+        <!-- Header Section -->
+        <div class="row align-items-center mb-5">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold text-gradient mb-3">Mon Blog</h1>
+                <p class="lead text-muted">Découvrez mes réflexions, tutoriels et insights sur le développement web et la technologie.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <form method="get" class="d-flex">
+                    <input type="text" name="q" class="form-control me-2" placeholder="Rechercher..." value="{{ request.GET.q }}">
+                    <button type="submit" class="btn btn-gradient">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                {% if posts %}
+                    <div class="row g-4">
+                        {% for post in posts %}
+                        <div class="col-12">
+                            <article class="blog-card">
+                                {% if post.featured_image %}
+                                <div class="blog-image">
+                                    <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="img-fluid rounded">
+                                </div>
+                                {% endif %}
+                                <div class="blog-content">
+                                    <div class="blog-meta mb-2">
+                                        <span class="badge bg-primary">{{ post.category.name }}</span>
+                                        <span class="text-muted ms-2">
+                                            <i class="fas fa-calendar-alt me-1"></i>{{ post.published_at|date:"d M Y" }}
+                                        </span>
+                                        <span class="text-muted ms-2">
+                                            <i class="fas fa-clock me-1"></i>{{ post.reading_time }} min
+                                        </span>
+                                        <span class="text-muted ms-2">
+                                            <i class="fas fa-eye me-1"></i>{{ post.views }}
+                                        </span>
+                                    </div>
+                                    <h2 class="blog-title">
+                                        <a href="{{ post.get_absolute_url }}" class="text-decoration-none">{{ post.title }}</a>
+                                    </h2>
+                                    {% if post.excerpt %}
+                                    <p class="blog-excerpt">{{ post.excerpt }}</p>
+                                    {% else %}
+                                    <p class="blog-excerpt">{{ post.content|truncatewords:30|safe }}</p>
+                                    {% endif %}
+                                    <div class="blog-footer">
+                                        <div class="blog-tags">
+                                            {% for tag in post.tags.all %}
+                                            <span class="badge bg-secondary">{{ tag.name }}</span>
+                                            {% endfor %}
+                                        </div>
+                                        <a href="{{ post.get_absolute_url }}" class="btn btn-outline-primary btn-sm">Lire la suite</a>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if is_paginated %}
+                    <nav aria-label="Blog pagination" class="mt-5">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Précédent</a>
+                            </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Suivant</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-newspaper fa-4x text-muted mb-3"></i>
+                        <h3>Aucun article trouvé</h3>
+                        <p class="text-muted">Il n'y a pas encore d'articles publiés dans cette catégorie.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Categories -->
+                <div class="sidebar-card mb-4">
+                    <h5 class="sidebar-title">Catégories</h5>
+                    <ul class="list-unstyled">
+                        {% for category in categories %}
+                        <li class="mb-2">
+                            <a href="{% url 'blog:category_posts' category.slug %}" class="sidebar-link">
+                                {{ category.name }}
+                                <span class="badge bg-primary float-end">{{ category.post_count }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Tags -->
+                <div class="sidebar-card mb-4">
+                    <h5 class="sidebar-title">Tags</h5>
+                    <div class="tag-cloud">
+                        {% for tag in tags %}
+                        <a href="{% url 'blog:tag_posts' tag.slug %}" class="badge bg-secondary me-1 mb-1">{{ tag.name }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Featured Posts -->
+                {% if featured_posts %}
+                <div class="sidebar-card">
+                    <h5 class="sidebar-title">Articles Populaires</h5>
+                    {% for post in featured_posts %}
+                    <div class="featured-post mb-3">
+                        {% if post.featured_image %}
+                        <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="featured-image">
+                        {% endif %}
+                        <h6><a href="{{ post.get_absolute_url }}" class="text-decoration-none">{{ post.title }}</a></h6>
+                        <small class="text-muted">{{ post.published_at|date:"d M Y" }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.blog-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    margin-bottom: 2rem;
+}
+
+.blog-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+.blog-image img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+}
+
+.blog-content {
+    padding: 2rem;
+}
+
+.blog-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #2c3e50;
+}
+
+.blog-title a {
+    color: inherit;
+}
+
+.blog-title a:hover {
+    color: #00d4ff;
+}
+
+.blog-excerpt {
+    color: #6c757d;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.blog-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.blog-tags .badge {
+    font-size: 0.75rem;
+}
+
+.sidebar-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.sidebar-title {
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #2c3e50;
+    border-bottom: 2px solid #00d4ff;
+    padding-bottom: 0.5rem;
+}
+
+.sidebar-link {
+    color: #495057;
+    text-decoration: none;
+    display: block;
+    padding: 0.5rem 0;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+}
+
+.sidebar-link:hover {
+    background-color: rgba(0, 212, 255, 0.1);
+    color: #00d4ff;
+}
+
+.tag-cloud .badge {
+    background: linear-gradient(45deg, #667eea, #764ba2) !important;
+}
+
+.featured-post {
+    border-bottom: 1px solid #eee;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+}
+
+.featured-post:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.featured-image {
+    width: 100%;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 5px;
+    margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .blog-content {
+        padding: 1.5rem;
+    }
+
+    .blog-title {
+        font-size: 1.25rem;
+    }
+
+    .blog-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+}
+</style>
+{% endblock %}

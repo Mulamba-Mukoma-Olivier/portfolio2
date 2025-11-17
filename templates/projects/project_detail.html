@@ -1,0 +1,158 @@
+{% extends 'main/base.html' %}
+
+{% block title %}{{ project.title }} - Portfolio{% endblock %}
+
+{% block content %}
+<div class="section">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'projects' %}">Projets</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ project.title }}</li>
+            </ol>
+        </nav>
+
+        <!-- Project Header -->
+        <div class="row mb-5">
+            <div class="col-lg-8">
+                <img src="{{ project.image }}" class="img-fluid rounded shadow" alt="{{ project.title }}">
+            </div>
+            <div class="col-lg-4">
+                <div class="project-info-card">
+                    <h1 class="display-5 mb-3">{{ project.title }}</h1>
+                    <p class="lead mb-4">{{ project.description }}</p>
+
+                    <div class="mb-4">
+                        <h5 class="mb-3">Technologies utilisées</h5>
+                        <div class="tech-stack-large">
+                            {% for tech in project.technologies %}
+                            <span class="tech-badge-large">{{ tech }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <span class="badge status-badge status-{{ project.status|lower }}">{{ project.status }}</span>
+                    </div>
+
+                    <div class="project-actions">
+                        {% if project.demo_url %}
+                        <a href="{{ project.demo_url }}" class="btn btn-primary btn-lg me-3" target="_blank">
+                            <i class="fas fa-external-link-alt me-2"></i>Voir la démo
+                        </a>
+                        {% endif %}
+                        {% if project.github_url %}
+                        <a href="{{ project.github_url }}" class="btn btn-outline-secondary btn-lg" target="_blank">
+                            <i class="fab fa-github me-2"></i>Code source
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Details -->
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Description complète -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="mb-0"><i class="fas fa-info-circle me-2"></i>Description détaillée</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ project.full_description }}</p>
+                    </div>
+                </div>
+
+                <!-- Fonctionnalités -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="mb-0"><i class="fas fa-check-circle me-2"></i>Fonctionnalités principales</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            {% for feature in project.features %}
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>{{ feature }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Défis -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="mb-0"><i class="fas fa-puzzle-piece me-2"></i>Défis rencontrés</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            {% for challenge in project.challenges %}
+                            <li class="mb-2">
+                                <i class="fas fa-exclamation-triangle text-warning me-2"></i>{{ challenge }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apprentissages -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Apprentissages</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            {% for learning in project.learnings %}
+                            <li class="mb-2">
+                                <i class="fas fa-lightbulb text-info me-2"></i>{{ learning }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Navigation -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Navigation</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="{% url 'projects' %}" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-arrow-left me-2"></i>Retour aux projets
+                        </a>
+                        <a href="{% url 'contact' %}" class="btn btn-primary w-100">
+                            <i class="fas fa-envelope me-2"></i>Me contacter
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Liens rapides -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Liens rapides</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            {% if project.github_url %}
+                            <a href="{{ project.github_url }}" class="btn btn-outline-dark" target="_blank">
+                                <i class="fab fa-github me-2"></i>GitHub
+                            </a>
+                            {% endif %}
+                            {% if project.demo_url %}
+                            <a href="{{ project.demo_url }}" class="btn btn-outline-info" target="_blank">
+                                <i class="fas fa-external-link-alt me-2"></i>Démo en ligne
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>{{ name or "CV — Portfolio" }}</title>
+	<link rel="stylesheet" href="/static/css/cv.css" />
+</head>
+<body>
+	<header class="cv-hero" role="banner">
+		<div class="container hero-content">
+			<div class="hero-photo" aria-hidden="true">{{ photo_initials or "OL" }}</div>
+			<h1 class="hero-name">{{ name }}</h1>
+			<p class="hero-title">{{ title }}</p>
+			<div class="hero-buttons">
+				<a class="btn-hero btn-primary-custom" href="#projects">Voir mes projets</a>
+				<a class="btn-hero btn-outline-custom" href="#contact">Contact</a>
+			</div>
+		</div>
+	</header>
+
+	<main>
+		<section id="profile" class="profile-section">
+			<div class="container profile-content">
+				<header class="section-header">
+					<h2>À propos</h2>
+					<p>{{ profile_text }}</p>
+				</header>
+			</div>
+		</section>
+
+		<section id="skills" class="skills-section">
+			<div class="container">
+				<header class="section-header">
+					<h2>Compétences</h2>
+				</header>
+				<div class="skills-grid">
+					{% for skill in skills %}
+					<article class="skill-card">
+						<div class="skill-icon">{{ skill.icon }}</div>
+						<h3 class="skill-name">{{ skill.name }}</h3>
+						<div class="skill-progress"><div class="skill-progress-bar" style="width:{{ skill.level }}%"></div></div>
+						<div class="skill-percentage">{{ skill.level }}%</div>
+					</article>
+					{% endfor %}
+				</div>
+			</div>
+		</section>
+
+		<section id="experience" class="experience-section">
+			<div class="container">
+				<header class="section-header"><h2>Expérience</h2></header>
+				<div class="timeline">
+					{% for item in experience %}
+					<div class="timeline-item">
+						<span class="timeline-period">{{ item.period }}</span>
+						<h4>{{ item.role }}</h4>
+						<h5>{{ item.company }}</h5>
+						<p>{{ item.summary }}</p>
+						{% if item.points %}
+						<ul>{% for p in item.points %}<li>{{ p }}</li>{% endfor %}</ul>
+						{% endif %}
+					</div>
+					{% endfor %}
+				</div>
+			</div>
+		</section>
+
+		<section id="education" class="education-section">
+			<div class="container">
+				<header class="section-header"><h2>Formation</h2></header>
+				<div class="education-grid">
+					{% for edu in education %}
+					<article class="education-card">
+						<h4>{{ edu.degree }}</h4>
+						<h5>{{ edu.institution }}</h5>
+						<span class="period">{{ edu.period }}</span>
+						<p>{{ edu.description }}</p>
+					</article>
+					{% endfor %}
+				</div>
+			</div>
+		</section>
+
+		<section id="projects" class="projects-section">
+			<div class="container">
+				<header class="section-header"><h2>Projets</h2></header>
+				<div class="projects-grid">
+					{% for project in projects %}
+					<article class="project-card">
+						<div class="project-image-container">
+							{% if project.image %}<img src="{{ project.image }}" alt="{{ project.title }}" style="width:100%;height:100%;object-fit:cover">{% else %}<i>🔧</i>{% endif %}
+						</div>
+						<div class="project-content">
+							<h4>{{ project.title }}</h4>
+							<div class="project-tech">{% for t in project.tech %}<span class="tech-badge">{{ t }}</span>{% endfor %}</div>
+							<p>{{ project.summary }}</p>
+							<div class="project-links">
+								<a class="github" href="{{ project.github }}">Code</a>
+								<a class="demo" href="{{ project.demo }}">Démo</a>
+							</div>
+						</div>
+					</article>
+					{% endfor %}
+				</div>
+			</div>
+		</section>
+
+		<section id="contact" class="contact-section">
+			<div class="container">
+				<header class="section-header"><h2>Contact</h2></header>
+				<form class="contact-form" action="{{ contact_action }}" method="post">
+					<div class="form-group"><input class="form-control" name="name" placeholder="Nom" required></div>
+					<div class="form-group"><input class="form-control" type="email" name="email" placeholder="Email" required></div>
+					<div class="form-group"><textarea class="form-control" name="message" rows="5" placeholder="Message" required></textarea></div>
+					<button class="btn-submit" type="submit">Envoyer</button>
+				</form>
+			</div>
+		</section>
+	</main>
+
+	<footer class="section-header"><div class="container"><p style="margin:0">© {{ name }}</p></div></footer>
+</body>
+</html>

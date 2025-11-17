@@ -1,0 +1,707 @@
+{% extends 'main/base.html' %}
+
+{% block title %}{{ skill.name }} - Compétence{% endblock %}
+
+{% block content %}
+<div class="skill-detail-page">
+    <!-- Navigation Breadcrumb -->
+    <div class="container-fluid">
+        <nav class="breadcrumb-nav">
+            <div class="container">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'home' %}">
+                                <i class="fas fa-home me-1"></i>Accueil
+                            </a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'skills' %}">Compétences</a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ skill.name }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="skill-hero">
+        <div class="container">
+            <div class="row align-items-center min-vh-50">
+                <div class="col-lg-7">
+                    <div class="skill-hero-content">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="skill-icon-hero">
+                                {% if skill.icon %}
+                                <img src="{{ skill.icon.url }}" alt="{{ skill.name }}" class="skill-icon-img">
+                                {% else %}
+                                <i class="fas fa-code skill-icon-fallback"></i>
+                                {% endif %}
+                            </div>
+                            <div class="ms-4">
+                                <h1 class="skill-title-hero">{{ skill.name }}</h1>
+                                <span class="skill-category-badge">{{ skill.category }}</span>
+                            </div>
+                        </div>
+                        <p class="skill-description-hero">{{ skill.description }}</p>
+                        <div class="skill-meta-badges">
+                            <span class="meta-badge">
+                                <i class="fas fa-calendar-alt me-1"></i>{{ skill.experience_years }} ans d'expérience
+                            </span>
+                            <span class="meta-badge">
+                                <i class="fas fa-project-diagram me-1"></i>{{ skill.projects_count }} projets
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="skill-stats-showcase">
+                        <div class="skill-level-display">
+                            <div class="circular-progress">
+                                <svg class="progress-ring" width="200" height="200">
+                                    <circle class="progress-ring-circle-bg" cx="100" cy="100" r="85" stroke="#e9ecef" stroke-width="12" fill="none"/>
+                                    <circle class="progress-ring-circle" cx="100" cy="100" r="85" stroke="#667eea" stroke-width="12" fill="none"
+                                            stroke-dasharray="{{ skill.stroke_dasharray }}" stroke-dashoffset="{{ skill.stroke_dashoffset }}"/>
+                                </svg>
+                                <div class="progress-center">
+                                    <div class="progress-number">{{ skill.level }}%</div>
+                                    <div class="progress-label">Maîtrise</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="skill-stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value">{{ skill.experience_years }}</div>
+                                <div class="stat-label">Années</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">{{ skill.projects_count }}</div>
+                                <div class="stat-label">Projets</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">{{ skill.level }}%</div>
+                                <div class="stat-label">Niveau</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="skill-content">
+        <div class="container">
+            <!-- Key Features & Use Cases -->
+            <div class="row mb-5">
+                <div class="col-lg-6 mb-4">
+                    <div class="content-card">
+                        <div class="card-header-modern">
+                            <i class="fas fa-star card-icon"></i>
+                            <h3>Fonctionnalités Clés</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="features-grid">
+                                {% if skill.key_features %}
+                                    {% for feature in skill.key_features %}
+                                    <div class="feature-item-modern">
+                                        <div class="feature-icon">
+                                            <i class="fas fa-check-circle"></i>
+                                        </div>
+                                        <span>{{ feature }}</span>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="text-muted">Aucune fonctionnalité clé définie.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 mb-4">
+                    <div class="content-card">
+                        <div class="card-header-modern">
+                            <i class="fas fa-lightbulb card-icon"></i>
+                            <h3>Cas d'Usage</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="use-cases-grid">
+                                {% if skill.use_cases %}
+                                    {% for use_case in skill.use_cases %}
+                                    <div class="use-case-item-modern">
+                                        <div class="use-case-icon">
+                                            <i class="fas fa-bolt"></i>
+                                        </div>
+                                        <span>{{ use_case }}</span>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="text-muted">Aucun cas d'usage défini.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certifications -->
+            {% if skill.certifications %}
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="content-card">
+                        <div class="card-header-modern">
+                            <i class="fas fa-certificate card-icon"></i>
+                            <h3>Certifications</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="certifications-showcase">
+                                {% for certification in skill.certifications %}
+                                <div class="certification-card">
+                                    <div class="certification-icon">
+                                        <i class="fas fa-award"></i>
+                                    </div>
+                                    <div class="certification-content">
+                                        <h5>{{ certification.name }}</h5>
+                                        <p>{{ certification.issuer }}</p>
+                                        {% if certification.date_obtained %}
+                                        <small>{{ certification.date_obtained|date:"M Y" }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="content-card">
+                        <div class="card-header-modern">
+                            <i class="fas fa-certificate card-icon"></i>
+                            <h3>Certifications</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted">Aucune certification définie.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Related Skills -->
+            {% if skill.related_skills %}
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="content-card">
+                        <div class="card-header-modern">
+                            <i class="fas fa-link card-icon"></i>
+                            <h3>Compétences Associées</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="related-skills-showcase">
+                                {% for related_skill in skill.related_skills %}
+                                <span class="related-skill-tag">{{ related_skill }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="content-card">
+                        <div class="card-header-modern">
+                            <i class="fas fa-link card-icon"></i>
+                            <h3>Compétences Associées</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted">Aucune compétence associée définie.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="text-center">
+                <div class="action-buttons">
+                    <a href="{% url 'skills' %}" class="btn btn-back">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour aux Compétences
+                    </a>
+                    <a href="{% url 'skill_edit' skill.slug %}" class="btn btn-edit-skill">
+                        <i class="fas fa-edit me-2"></i>
+                        Modifier
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+    .skill-detail-page {
+        min-height: 100vh;
+    }
+
+    .breadcrumb-nav {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 1rem 0;
+    }
+
+    .breadcrumb {
+        background: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .breadcrumb-item a {
+        color: #667eea;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .breadcrumb-item a:hover {
+        color: #764ba2;
+    }
+
+    .breadcrumb-item.active {
+        color: #adb5bd;
+    }
+
+    .skill-hero {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.08), rgba(118, 75, 162, 0.08));
+        padding: 4rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .skill-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.03)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.03)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.02)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        pointer-events: none;
+    }
+
+    .skill-icon-hero {
+        width: 120px;
+        height: 120px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .skill-icon-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        transform: rotate(45deg);
+        transition: transform 0.6s ease;
+    }
+
+    .skill-icon-hero:hover::before {
+        transform: rotate(45deg) translate(50%, 50%);
+    }
+
+    .skill-icon-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .skill-icon-fallback {
+        font-size: 3rem;
+        color: white;
+    }
+
+    .skill-title-hero {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .skill-category-badge {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .skill-description-hero {
+        font-size: 1.2rem;
+        color: #adb5bd;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .skill-meta-badges {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .meta-badge {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        padding: 0.5rem 1rem;
+        border-radius: 15px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .skill-stats-showcase {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 24px;
+        padding: 3rem 2rem;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .circular-progress {
+        position: relative;
+        margin: 0 auto 2rem;
+    }
+
+    .progress-ring {
+        transform: rotate(-90deg);
+    }
+
+    .progress-ring-circle {
+        transition: stroke-dashoffset 2s ease-in-out;
+        stroke-linecap: round;
+    }
+
+    .progress-ring-circle-bg {
+        opacity: 0.2;
+    }
+
+    .progress-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .progress-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1;
+    }
+
+    .progress-label {
+        font-size: 0.9rem;
+        color: #adb5bd;
+        margin-top: 0.25rem;
+    }
+
+    .skill-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+
+    .stat-item {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: #adb5bd;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .skill-content {
+        padding: 4rem 0;
+    }
+
+    .content-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        overflow: hidden;
+        height: 100%;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .content-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        border-color: rgba(102, 126, 234, 0.2);
+    }
+
+    .card-header-modern {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .card-icon {
+        font-size: 1.5rem;
+        color: #667eea;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(102, 126, 234, 0.2);
+        border-radius: 10px;
+    }
+
+    .card-header-modern h3 {
+        color: #fff;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    .features-grid, .use-cases-grid {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .feature-item-modern, .use-case-item-modern {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .feature-item-modern:hover, .use-case-item-modern:hover {
+        background: rgba(102, 126, 234, 0.1);
+        border-color: rgba(102, 126, 234, 0.3);
+        transform: translateX(5px);
+    }
+
+    .feature-icon, .use-case-icon {
+        width: 35px;
+        height: 35px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .feature-icon {
+        background: rgba(25, 135, 84, 0.2);
+        color: #198754;
+    }
+
+    .use-case-icon {
+        background: rgba(255, 193, 7, 0.2);
+        color: #ffc107;
+    }
+
+    .feature-item-modern span, .use-case-item-modern span {
+        color: #fff;
+        font-weight: 500;
+    }
+
+    .certifications-showcase {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .certification-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .certification-card:hover {
+        background: rgba(102, 126, 234, 0.1);
+        border-color: rgba(102, 126, 234, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .certification-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+    }
+
+    .certification-content h5 {
+        color: #fff;
+        margin: 0 0 0.25rem 0;
+        font-weight: 600;
+    }
+
+    .certification-content p {
+        color: #adb5bd;
+        margin: 0 0 0.25rem 0;
+        font-size: 0.9rem;
+    }
+
+    .certification-content small {
+        color: #6c757d;
+        font-size: 0.8rem;
+    }
+
+    .related-skills-showcase {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .related-skill-tag {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+        color: #667eea;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    .related-skill-tag:hover {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-back {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fff;
+        padding: 0.75rem 2rem;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.4);
+        color: #fff;
+        text-decoration: none;
+        transform: translateY(-2px);
+    }
+
+    .btn-edit-skill {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-edit-skill:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        color: white;
+        text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+        .skill-title-hero {
+            font-size: 2rem;
+        }
+
+        .skill-stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .skill-meta-badges {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .meta-badge {
+            width: fit-content;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-back, .btn-edit-skill {
+            width: 100%;
+            max-width: 300px;
+        }
+    }
+</style>
+{% endblock %}
